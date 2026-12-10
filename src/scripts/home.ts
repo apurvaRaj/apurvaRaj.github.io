@@ -1,22 +1,18 @@
 /*
-  Home page orchestration. One clock (gsap.ticker) drives Lenis, ScrollTrigger and the WebGL render.
+  Home page orchestration. One clock (gsap.ticker) drives the WebGL render; scrolling is native.
 
   Progressive enhancement:
     - Without JS the page is complete HTML.
     - Without WebGL the canvas is hidden; every interaction still works on the HTML.
-    - With prefers-reduced-motion: no smooth scroll, no pinning, no intro, no drift; the scene
-      snaps to each chapter's shape instead of morphing.
+    - With prefers-reduced-motion: no intro, no drift; the scene snaps to each chapter's shape and
+      only re-renders when the page scrolls or resizes.
+    - On low-power devices (<= 4 cores) or with Save-Data on, the field is skipped entirely.
 */
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import type { ShapeName } from './universe';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = matchMedia('(max-width: 760px)').matches;
-const desktop = matchMedia('(min-width: 961px)').matches;
 
 // per-chapter framing of the field: horizontal offset, vertical offset, camera distance, brightness
 type Frame = { x: number; y: number; z: number; dim: number };
@@ -25,35 +21,7 @@ const FRAMES: Record<ShapeName, Frame> = small
   : { galaxy: { x: 2.4, y: .4, z: 8.5, dim: 1 }, core: { x: 2.8, y: 0, z: 8, dim: .85 }, helix: { x: 0, y: 1.9, z: 8, dim: .7 }, clusters: { x: 2.1, y: -.1, z: 10, dim: .95 }, plane: { x: 0, y: 0, z: 8, dim: .35 }, career: { x: .4, y: 2.9, z: 11, dim: .6 }, converge: { x: 0, y: 1.6, z: 8, dim: 1.15 } };
 
 export function initHome() {
-  /* ---------- smooth scroll ---------- */
-  let lenis: Lenis | null = null;
-  if (!reduce) {
-    lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis!.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
-  }
-  const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
-
-  /* hero entrance: pure CSS (see index.astro), so the name paints before any JS runs */
-
-  /* ---------- journey: pinned horizontal track on desktop ---------- */
-  const journey = document.querySelector<HTMLElement>('#journey');
-  const track = journey?.querySelector<HTMLElement>('.journey-track');
-  const bar = journey?.querySelector<HTMLElement>('.journey-progress span');
-  let journeyProgress = 0;
-  if (journey && track && desktop && !reduce) {
-    document.documentElement.classList.add('journey-h');
-    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-    gsap.to(track, {
-      x: () => -distance(), ease: 'none',
-      scrollTrigger: {
-        trigger: journey, pin: journey.querySelector('.journey-pin'), start: 'top top', end: () => `+=${distance()}`,
-        scrub: true, invalidateOnRefresh: true,
-        onUpdate: (st) => { journeyProgress = st.progress; if (bar) bar.style.transform = `scaleX(${st.progress})`; },
-      },
-    });
-  }
+  const scrollY = () => window.scrollY;
 
   /* ---------- projects: wipe in once ---------- */
   const pio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); pio.unobserve(e.target); } }), { threshold: 0.25 });
@@ -63,18 +31,15 @@ export function initHome() {
   let focus = 0;
   const domainButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-domain]')];
   const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
-  const labels = [...document.querySelectorAll<HTMLButtonElement>('[data-label]')];
   const selectDomain = (i: number) => {
     focus = i;
     domainButtons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     cards.forEach((c, k) => (c.hidden = k !== i));
-    labels.forEach((l, k) => l.classList.toggle('on', k === i));
   };
   domainButtons.forEach((b, i) => {
     b.addEventListener('click', () => selectDomain(i));
     b.addEventListener('focus', () => selectDomain(i));
   });
-  labels.forEach((l, i) => l.addEventListener('click', () => { selectDomain(i); domainButtons[i]?.focus({ preventScroll: true }); }));
 
   /* ---------- copy email ---------- */
   document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((b) => b.addEventListener('click', async () => {
@@ -99,7 +64,9 @@ export function initHome() {
   if (!canvas) return;
   // three.js needs WebGL2; probe on a throwaway canvas so the real one stays unclaimed
   const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-  if (!gl) { document.documentElement.classList.add('no-webgl'); return; }
+  const saveData = (navigator as any).connection?.saveData === true;
+  const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
+  if (!gl || saveData || lowPower) { document.documentElement.classList.add('no-webgl'); return; }
 
   // start the field once the page has painted and the main thread is free
   const whenIdle = (fn: () => void) => {
@@ -107,8 +74,7 @@ export function initHome() {
     document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
   };
   whenIdle(() => import('./universe').then(({ createUniverse }) => {
-    const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
-    const count = small ? 11000 : lowPower ? 20000 : 32000;
+    const count = small ? 11000 : 32000;
     let u: ReturnType<typeof createUniverse>;
     try { u = createUniverse(canvas, { count, small, reduce }); }
     catch { document.documentElement.classList.add('no-webgl'); return; }
@@ -129,8 +95,9 @@ export function initHome() {
       });
     };
     measure();
-    ScrollTrigger.addEventListener('refresh', measure);
-    addEventListener('resize', () => { u.resize(); measure(); });
+    let dirty = true;
+    addEventListener('resize', () => { u.resize(); measure(); dirty = true; });
+    addEventListener('scroll', () => { dirty = true; }, { passive: true });
     addEventListener('load', measure);
 
     const chapterAt = (y: number) => {
@@ -143,9 +110,8 @@ export function initHome() {
 
     // pointer: repel particles and tilt the field slightly
     const ptr = { x: 0, y: 0, active: 0 };
-    if (!reduce) addEventListener('pointermove', (e) => { ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; ptr.active = 1; u.setPointer(e.clientX, e.clientY); }, { passive: true });
+    if (!reduce) addEventListener('pointermove', (e) => { dirty = true; ptr.x = e.clientX / innerWidth - 0.5; ptr.y = e.clientY / innerHeight - 0.5; ptr.active = 1; u.setPointer(e.clientX, e.clientY); }, { passive: true });
 
-    const labelsLayer = document.querySelector<HTMLElement>('.cluster-labels');
     const clustersIdx = shapesOf.indexOf('clusters');
     const helixIdx = shapesOf.indexOf('helix');
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -154,16 +120,24 @@ export function initHome() {
       return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t), dim: lerp(a.dim, b.dim, t) };
     };
 
+    let lastFocus = focus, settle = 0;
     const state = { mix: 0, x: FRAMES.galaxy.x, y: FRAMES.galaxy.y, z: FRAMES.galaxy.z, dim: FRAMES.galaxy.dim, focusAmt: 0, rotY: 0 };
     let visible = !document.hidden, last = performance.now();
     document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
 
-    if (!reduce) gsap.to(u.uniforms.uIntro, { value: 1, duration: 2.2, ease: 'expo.out', delay: 0.1 });
+    if (!reduce) gsap.to(u.uniforms.uIntro, { value: 1, duration: 1.6, ease: 'expo.out', delay: 0.1, onUpdate: () => { dirty = true; } });
 
     gsap.ticker.add((time) => {
       if (!visible) return;
-      const now = performance.now(), dt = now - last; last = now;
+      if (focus !== lastFocus) { lastFocus = focus; dirty = true; }
+      // Render on demand: with reduced motion, or while a dim backdrop chapter sits still, the field
+      // only redraws for a short settle window after something changed (scroll, resize, pointer, focus).
       const c = chapterAt(scrollY());
+      const still = reduce || frameAt(c).dim < 0.4;
+      if (dirty) { settle = reduce ? 1 : 45; dirty = false; }
+      if (still && settle <= 0) { last = performance.now(); return; }
+      settle--;
+      const now = performance.now(), dt = now - last; last = now;
       const i = Math.min(Math.floor(c), shapesOf.length - 1);
       const j = Math.min(i + 1, shapesOf.length - 1);
       u.setPair(shapesOf[i], shapesOf[j]);
@@ -177,7 +151,7 @@ export function initHome() {
 
       // the helix slides so the active career stage sits under the visible card
       const wHelix = helixIdx < 0 ? 0 : Math.max(0, 1 - Math.abs(c - helixIdx));
-      const helixShift = desktop && !reduce ? (0.5 - journeyProgress) * 11 * wHelix : 0;
+      const helixShift = 0;
 
       // focus glow only while the clusters chapter is on screen
       const wClusters = clustersIdx < 0 ? 0 : Math.max(0, 1 - Math.abs(c - clustersIdx) * 1.4);
@@ -201,13 +175,6 @@ export function initHome() {
       u.camera.position.z = state.z;
       u.points.updateMatrixWorld();
 
-      // floating cluster labels follow the projected cluster centres
-      if (labelsLayer && desktop) {
-        labelsLayer.style.opacity = String(wClusters > 0.35 ? Math.min(1, (wClusters - 0.35) * 2.5) : 0);
-        labelsLayer.style.pointerEvents = 'none';
-        labels.forEach((l) => (l.style.pointerEvents = wClusters > 0.8 ? 'auto' : 'none'));
-        if (wClusters > 0.2) u.projectCentres().forEach((p, n) => { if (labels[n]) labels[n].style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -150%)`; });
-      }
       u.render(dt);
     });
   }));

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE, INTEGRATIONS, NAV } from '../config/site';
+import ContactBand from '../components/ContactBand.astro';
 
 interface Crumb { name: string; href: string }
 interface Props {
@@ -14,10 +15,11 @@ interface Props {
   modified?: Date;
   noindex?: boolean;
   bodyClass?: string;
+  contactBand?: boolean;       // closing contact band above the footer (off on home and About)
 }
 const {
   title, description = SITE.description, image = '/og/default.png', type = 'website',
-  jsonld = [], crumbs = [], published, modified, noindex = false, bodyClass = '',
+  jsonld = [], crumbs = [], published, modified, noindex = false, bodyClass = '', contactBand = true,
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
@@ -27,7 +29,8 @@ const path = Astro.url.pathname;
 
 const person = {
   '@type': 'Person', '@id': new URL('/#person', Astro.site).href, name: SITE.name,
-  jobTitle: 'Co-Founder & CTO', worksFor: { '@type': 'Organization', name: 'FidelFolio Investments', url: 'https://fidelfolio.com' },
+  jobTitle: 'Technology leader',
+  hasOccupation: { '@type': 'Role', roleName: 'Co-Founder & CTO', startDate: '2025-01', endDate: '2026-11', memberOf: { '@type': 'Organization', name: 'FidelFolio Investments', url: 'https://fidelfolio.com' } },
   url: new URL('/', Astro.site).href, email: `mailto:${SITE.email}`,
   sameAs: [SITE.links.linkedin, SITE.links.github],
   address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
@@ -68,6 +71,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [person, website, ..
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${SITE.name}: ${SITE.role}`} />
   <meta property="og:locale" content={SITE.locale} />
   {published && <meta property="article:published_time" content={published.toISOString()} />}
   {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
@@ -98,7 +102,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [person, website, ..
       <nav aria-label="Main">
         <ul>
           {NAV.map((n) => (
-            <li class={n.href === '/about/' || n.href === '/experience/' ? 'hide-sm' : ''}><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
+            <li class={n.href === '/learning/' || n.href === '/experience/' ? 'hide-sm' : ''}><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
           ))}
           <li><a class="cta" href="/#contact">Contact</a></li>
         </ul>
@@ -107,12 +111,13 @@ const graph = { '@context': 'https://schema.org', '@graph': [person, website, ..
   </header>
   <main id="main">
     <slot />
+    {contactBand && <ContactBand />}
   </main>
   <footer class="footer">
     <div class="wrap">
       <span>© {new Date().getFullYear()} {SITE.name}, {SITE.location}</span>
       <nav aria-label="Footer">
-        <a href="/projects/">Work</a><a href="/experience/">Experience</a><a href="/insights/">Insights</a><a href="/learning/">Learning</a><a href="/about/">About</a>
+        <a href="/projects/">Work</a><a href="/experience/">Experience</a><a href="/learning/">Learning</a><a href="/about/">About</a>
         <a href={SITE.links.linkedin} rel="me noopener">LinkedIn</a><a href={SITE.links.github} rel="me noopener">GitHub</a><a href="/rss.xml">RSS</a>
       </nav>
     </div>

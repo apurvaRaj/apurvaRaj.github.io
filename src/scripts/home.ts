@@ -72,10 +72,15 @@ export function initHome() {
   };
   domainButtons.forEach((b, i) => {
     b.addEventListener('click', () => selectDomain(i));
-    b.addEventListener('mouseenter', () => selectDomain(i));
     b.addEventListener('focus', () => selectDomain(i));
   });
   labels.forEach((l, i) => l.addEventListener('click', () => { selectDomain(i); domainButtons[i]?.focus({ preventScroll: true }); }));
+
+  /* ---------- copy email ---------- */
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copyEmail || ''); b.textContent = 'Email copied'; } catch { b.textContent = b.dataset.copyEmail || ''; }
+    setTimeout(() => (b.textContent = 'Copy email'), 2200);
+  }));
 
   /* ---------- AI: step through the agentic workflow ---------- */
   const steps = [...document.querySelectorAll<HTMLButtonElement>('[data-step]')];

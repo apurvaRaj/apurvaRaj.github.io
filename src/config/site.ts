@@ -3,8 +3,10 @@ export const SITE = {
   name: 'Apurva Raj',
   title: 'Apurva Raj — Technology Leader, AI & Agentic Systems',
   description:
-    'Apurva Raj, Co-Founder & CTO at FidelFolio Investments: 13+ years building enterprise platforms and AI systems across agentic AI, fintech, blockchain and data.',
-  role: 'Co-Founder & CTO, FidelFolio Investments',
+    'Apurva Raj, technology leader and former Co-Founder & CTO of FidelFolio Investments: 13+ years building enterprise platforms and AI systems across agentic AI, fintech, blockchain and data.',
+  role: 'Technology leader · ex-Co-Founder & CTO, FidelFolio',
+  availability: 'Available for remote CTO / VP Engineering roles and consulting · open to relocation',
+  proof: '13 years: CTO of a SEBI-registered fintech, blockchain insurance for Berkshire Hathaway, public-health apps for the Government of Bihar.',
   headline: 'Building Intelligent Systems. Engineering Scalable Products.',
   supporting:
     '13+ years of engineering experience, building enterprise platforms and intelligent systems at the intersection of software, AI, data, and technology.',
@@ -29,6 +31,6 @@ export const INTEGRATIONS = {
 export const NAV = [
   { href: '/projects/', label: 'Work' },
   { href: '/experience/', label: 'Experience' },
-  { href: '/insights/', label: 'Insights' },
+  { href: '/learning/', label: 'Learning' },
   { href: '/about/', label: 'About' },
 ];

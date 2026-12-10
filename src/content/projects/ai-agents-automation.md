@@ -3,11 +3,11 @@ title: AI Agents and Workflow Automation Systems
 short: AI agents & automation
 summary: An agentic workflow platform with human approval steps, an MCP gateway that lets AI assistants run notebooks on the firm's servers, and automation for reporting, publishing and video.
 org: FidelFolio Investments
-period: 2025 – present
+period: 2025 – 2026
 role: Architect and builder
 order: 6
 domain: AI & agentic systems
-status: live
+status: delivered
 stack: [LangGraph, OpenAI API, MCP, FastAPI, Jupyter, Python, n8n, Docker, Nginx]
 links:
   - { label: "agent-exec-gateway on GitHub", href: "https://github.com/apurvaRaj/agent-exec-gateway" }

@@ -5,7 +5,7 @@ const jobs = (await getCollection('experience')).sort((a, b) => b.data.start.loc
 const projects = Object.fromEntries((await getCollection('projects')).map((p) => [p.id, p.data.short]));
 const fmt = (s?: string) => (s ? new Date(`${s}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'Present');
 ---
-<Base title="Experience" description="Apurva Raj's experience: CTO at FidelFolio Investments, Product Technical Lead at ChainThat (Berkshire Hathaway), CARE India, Silvermine and HCL." crumbs={[{ name: 'Experience', href: '/experience/' }]}>
+<Base title="Experience" description="Apurva Raj's experience: former Co-Founder & CTO at FidelFolio Investments, Product Technical Lead at ChainThat (Berkshire Hathaway), CARE India, Silvermine and HCL." crumbs={[{ name: 'Experience', href: '/experience/' }]}>
   <header class="page-head">
     <div class="wrap">
       <h1>Experience</h1>

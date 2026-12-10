@@ -290,9 +290,9 @@ const AI_STEPS = [
   .skills-grid { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; min-height: 70vh; }
   .skills-intro { margin-top: 16px; max-width: 40ch; }
   .domain-list { list-style: none; padding: 0; margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-  .domain { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; padding: 11px 0; border-bottom: 1px solid var(--line); font: 600 var(--s0)/1.25 var(--display); color: var(--slate); transition: color .2s, transform .2s var(--ease-out); }
+  .domain { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; padding: 11px 0; border-bottom: 1px solid var(--line); font: 600 var(--s0)/1.25 var(--display); color: var(--slate); transition: color .2s; }
   .domain:hover { color: var(--ink); }
-  .domain[aria-pressed='true'] { color: var(--ink); transform: translateX(14px); box-shadow: -14px 0 0 -12px var(--amber); }
+  .domain[aria-pressed='true'] { color: var(--ink); padding-left: 14px; box-shadow: inset 2px 0 0 var(--amber); } /* state swap, not animated */
   .domain:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .domain-panel { margin-top: 28px; }
   .domain-card { border: 1px solid var(--line); border-radius: 18px; padding: 28px; background: rgba(11,18,34,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }

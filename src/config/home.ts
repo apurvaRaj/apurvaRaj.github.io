@@ -18,15 +18,15 @@ export const JOURNEY = [
     text: 'Systems for a statewide programme reaching 5,000 frontline health workers, and Sanjivan, Bihar’s COVID-19 app.',
   },
   {
-    stage: 'Fintech & Quantitative Technology', period: '2025 – now', where: 'FidelFolio Investments',
+    stage: 'Fintech & Quantitative Technology', period: '2025 – 2026', where: 'FidelFolio Investments',
     text: 'A financial data platform with 30+ years of Indian market history, backtesting engines and client reporting for a rules-based adviser.',
   },
   {
-    stage: 'AI & Agentic Systems', period: '2025 – now', where: 'FidelFolio Investments',
+    stage: 'AI & Agentic Systems', period: '2025 – 2026', where: 'FidelFolio Investments',
     text: 'An agentic workflow platform with human approval steps, an MCP gateway for AI assistants, and an AI-assisted stock screener.',
   },
   {
-    stage: 'Technology Leadership', period: '2024 – now', where: 'ChainThat · FidelFolio',
+    stage: 'Technology Leadership', period: '2024 – 2026', where: 'ChainThat · FidelFolio',
     text: 'Product Technical Lead, then Co-Founder and CTO: strategy, architecture, hiring and mentoring, and products end to end.',
   },
 ];

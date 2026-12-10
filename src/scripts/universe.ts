@@ -32,7 +32,7 @@ const rng = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 21474
 const gauss = (r: () => number) => { const u = Math.max(1e-6, r()), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); };
 
 // Real tenure, used by the "career" shape: [start year, end year]
-const ROLES: [number, number][] = [[2013.6, 2018.55], [2018.6, 2019.6], [2019.6, 2021.4], [2021.35, 2025.05], [2025.0, 2026.9]];
+const ROLES: [number, number][] = [[2013.6, 2018.55], [2018.6, 2019.6], [2019.6, 2021.4], [2021.35, 2025.05], [2025.0, 2026.85]];
 
 function buildShapes(n: number) {
   const s: Record<ShapeName, Float32Array> = {} as any;

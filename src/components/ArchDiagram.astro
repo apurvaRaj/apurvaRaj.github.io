@@ -61,6 +61,8 @@ const descId = `${id}-desc`;
   .arch-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 16px; background: radial-gradient(120% 90% at 50% 0%, rgba(91,140,255,.08), transparent 60%), rgba(11,18,34,.6); }
   .arch svg { width: 100%; min-width: 680px; height: auto; display: block; }
   .compact .arch-scroll { border: 0; background: none; overflow: visible; }
+  /* a 1000-unit diagram squeezed to a phone is unreadable; the case study carries the full version */
+  @media (max-width: 760px) { .arch.compact { display: none; } }
   .compact svg { min-width: 0; }
   figcaption { margin-top: 12px; font-size: var(--s-1); color: var(--slate); }
   .edges path { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .75; }

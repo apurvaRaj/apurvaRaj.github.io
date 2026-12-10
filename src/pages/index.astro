@@ -6,11 +6,12 @@ import { SITE } from '../config/site';
 import { JOURNEY, DOMAINS } from '../config/home';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const jobs = (await getCollection('experience')).sort((a, b) => b.data.start.localeCompare(a.data.start));
+// home shows three featured case studies; the rest live on /projects/
+const FEATURED = ['fidelfolio-research-platform', 'blockchain-insurance-platform', 'ai-agents-automation'];
+const featured = FEATURED.map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
 const lessons = (await getCollection('learning')).sort((a, b) => b.data.day - a.data.day);
 const articles = (await getCollection('insights', (e) => !e.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const projectTitle = Object.fromEntries(projects.map((p) => [p.id, p.data.short]));
-const yr = (s?: string) => (s ? s.slice(0, 4) : 'now');
 
 const profilePage = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person', Astro.site).href }, name: SITE.title, url: new URL('/', Astro.site).href };
 const AI_STEPS = [
@@ -23,9 +24,6 @@ const AI_STEPS = [
 ---
 <Base jsonld={[profilePage]} bodyClass="home" contactBand={false}>
   <canvas id="universe" aria-hidden="true"></canvas>
-  <div class="cluster-labels" aria-hidden="true">
-    {DOMAINS.map((d, i) => <button tabindex="-1" data-label={i}>{d.name}</button>)}
-  </div>
 
   <!-- 0 · Hero -->
   <section class="hero" data-scene="galaxy" aria-labelledby="hero-title">
@@ -64,8 +62,7 @@ const AI_STEPS = [
     <div class="journey-pin">
       <div class="wrap journey-head">
         <h2 id="journey-title">My professional journey</h2>
-        <p class="muted">Seven stages, from enterprise software to leading technology. Scroll to move through them.</p>
-        <div class="journey-progress" aria-hidden="true"><span></span></div>
+        <p class="muted">Seven stages, from enterprise software to leading technology. <a href="/experience/">Full experience</a></p>
       </div>
       <ol class="journey-track">
         {JOURNEY.map((j, i) => (
@@ -110,9 +107,9 @@ const AI_STEPS = [
   <section id="work" class="work" data-scene="plane" aria-labelledby="work-title">
     <div class="wrap section-head work-head">
       <h2 id="work-title">Selected work</h2>
-      <p>Seven systems, each solving a different problem. Every case study covers the challenge, the architecture, my role and the decisions behind it.</p>
+      <p>Three of the seven systems I have built. Every case study covers the challenge, the architecture, my role and the decisions behind it.</p>
     </div>
-    {projects.map((p) => (
+    {featured.map((p) => (
       <article class="project" data-project>
         <div class="wrap project-grid">
           <div class="project-copy">
@@ -131,6 +128,7 @@ const AI_STEPS = [
         </div>
       </article>
     ))}
+    <div class="wrap work-all"><a class="btn" href="/projects/">All {projects.length} case studies</a></div>
   </section>
 
   <!-- 5 · AI & agentic systems -->
@@ -160,26 +158,6 @@ const AI_STEPS = [
         <li><b>Decision support</b> on financial data pipelines</li>
       </ul>
       <p class="ai-more"><a href="/projects/ai-agents-automation/">Read the AI agents and automation case study</a></p>
-    </div>
-  </section>
-
-  <!-- 6 · Experience -->
-  <section id="experience" class="section exp" data-scene="career" aria-labelledby="exp-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="exp-title">Experience</h2>
-        <p>Five organisations over 13 years.</p>
-      </div>
-      <ol class="exp-list">
-        {jobs.map((j) => (
-          <li>
-            <span class="exp-years num">{yr(j.data.start)} – {yr(j.data.end)}</span>
-            <div><h3>{j.data.title.split(' (')[0]}</h3><p class="exp-co">{j.data.company} · {j.data.location}</p></div>
-            <p class="exp-sum muted">{j.data.summary}</p>
-          </li>
-        ))}
-      </ol>
-      <a class="btn" href="/experience/">Full experience</a>
     </div>
   </section>
 
@@ -227,15 +205,6 @@ const AI_STEPS = [
   :global(body.home main > section) { position: relative; z-index: 1; }
   :global(body.home .footer) { position: relative; z-index: 2; }
 
-  .cluster-labels { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
-  .cluster-labels button {
-    position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap;
-    font: 600 12px/1 var(--text); color: var(--ink); background: rgba(6,8,15,.55); border: 1px solid var(--line);
-    border-radius: 999px; padding: 6px 10px; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    transition: border-color .2s, color .2s, background .2s;
-  }
-  .cluster-labels button.on { border-color: var(--amber); color: var(--amber); }
-  @media (max-width: 900px) { .cluster-labels { display: none; } }
 
   /* hero */
   .hero { min-height: 100svh; display: grid; align-items: end; padding-bottom: clamp(40px, 7vh, 80px); position: relative; }
@@ -271,19 +240,12 @@ const AI_STEPS = [
   .journey-pin { padding-block: clamp(96px, 14vw, 180px) 40px; }
   .journey-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 48px; align-items: end; }
   .journey-head p { max-width: 42ch; }
-  .journey-progress { display: none; grid-column: 1 / -1; height: 2px; background: var(--line); margin-top: 18px; }
-  .journey-progress span { display: block; height: 100%; width: 100%; background: var(--amber); transform-origin: left; transform: scaleX(0); }
-  .journey-track { list-style: none; margin-top: 40px; display: flex; flex-direction: column; gap: 20px; padding-inline: var(--gutter); max-width: calc(720px + 2 * var(--gutter)); }
-  .stage { flex: none; border: 1px solid var(--line); border-radius: 18px; padding: 26px; background: rgba(11,18,34,.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .journey-track { list-style: none; margin: 40px auto 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; padding-inline: var(--gutter); max-width: var(--max); }
+  .stage { border: 1px solid var(--line); border-radius: 18px; padding: 24px; background: rgba(11,18,34,.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .stage-n { font: 700 var(--s3)/1 var(--display); color: var(--amber); }
   .stage h3 { margin-top: 18px; font-size: var(--s2); }
   .stage-meta { margin-top: 8px; font-size: var(--s-1); color: var(--slate); }
   .stage-text { margin-top: 14px; color: #C9D0DD; }
-  /* enhanced: a pinned horizontal track (added by home.ts on desktop with motion allowed) */
-  :global(.journey-h) .journey-pin { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 110px 60px; overflow: hidden; }
-  :global(.journey-h) .journey-progress { display: block; }
-  :global(.journey-h) .journey-track { flex-direction: row; width: max-content; max-width: none; gap: clamp(20px, 3vw, 40px); }
-  :global(.journey-h) .stage { width: min(78vw, 400px); }
   @media (max-width: 860px) { .journey-head { grid-template-columns: 1fr; } }
 
   /* skills */
@@ -304,7 +266,8 @@ const AI_STEPS = [
 
   /* projects */
   .work { padding-top: clamp(96px, 14vw, 180px); }
-  .project { min-height: 100svh; display: grid; align-items: center; padding-block: 60px; }
+  .project { display: grid; align-items: center; padding-block: clamp(56px, 7vw, 96px); }
+  .work-all { margin-top: 8px; }
   .project-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px clamp(32px, 5vw, 80px); align-items: center; }
   .project-domain { font-size: var(--s-1); color: var(--amber); font-weight: 600; }
   .project-title { margin-top: 14px; font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 700; font-stretch: 108%; letter-spacing: -.03em; line-height: 1; }
@@ -316,8 +279,8 @@ const AI_STEPS = [
   .project-visual { min-width: 0; }
   @media (max-width: 960px) { .project-grid { grid-template-columns: 1fr; } .project { min-height: auto; padding-block: 72px; } }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .project .project-copy { clip-path: inset(0 0 100% 0); transform: translateY(40px); transition: clip-path 1s var(--ease-out), transform 1s var(--ease-out); }
-    :global(.js) .project.in .project-copy { clip-path: inset(0 0 -5% 0); transform: none; }
+    :global(.js) .project .project-copy { opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out); }
+    :global(.js) .project.in .project-copy { opacity: 1; transform: none; }
   }
 
   /* AI */

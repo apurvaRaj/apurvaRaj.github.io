@@ -32,6 +32,7 @@ const projects = defineCollection({
         edges: z.array(z.array(z.string()).min(2).max(3)),
       })
       .optional(),
+    screenshots: z.array(z.object({ src: z.string(), alt: z.string(), caption: z.string(), width: z.number(), height: z.number() })).default([]),
     keywords: z.array(z.string()).default([]),
   }),
 });

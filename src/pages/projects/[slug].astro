@@ -33,6 +33,17 @@ const work = {
     </div>
   </header>
 
+  {d.screenshots.length > 0 && (
+    <section class="wrap shots" aria-label="Product screens">
+      {d.screenshots.map((s) => (
+        <figure class="shot">
+          <a href={s.src}><img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" /></a>
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
+    </section>
+  )}
+
   {d.facts.length > 0 && (
     <section class="wrap facts" aria-label="Key facts">
       {d.facts.map((f) => <div><b class="num">{f.value}</b><span>{f.label}</span></div>)}
@@ -75,10 +86,17 @@ const work = {
   .facts b { display: block; font: 720 clamp(2.4rem, 5vw, 4rem)/1 var(--display); }
   .facts span { color: var(--slate); font-size: var(--s-1); display: block; max-width: 28ch; margin-top: 8px; }
   .diagram { padding-block: 56px 0; }
+  .shots { display: grid; gap: 40px; padding-block: 48px 0; }
+  .shot img, .body :global(.shot-inline img) { display: block; width: 100%; height: auto; border-radius: var(--r-control); border: 1px solid var(--line); }
+  .shot figcaption, .body :global(.shot-inline figcaption) { margin-top: 12px; font: 400 var(--s-1)/1.4 var(--text); color: var(--slate); }
+  /* screens use the full text column; the prose measure applies to text only */
+  .body :global(.prose) { max-width: none; }
+  .body :global(.prose > :not(figure)) { max-width: 62ch; }
+  .body :global(.shot-inline) { margin-block: 1.6em; }
   .body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); padding-block: 72px 96px; }
   .side { display: grid; gap: 32px; align-content: start; position: sticky; top: 100px; align-self: start; }
   .toc ol { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; font-size: var(--s-1); }
-  .toc a { text-decoration: none; color: #C9D0DD; }
+  .toc a { text-decoration: none; color: var(--ink-2); }
   .toc a:hover { color: var(--ink); }
   .side .chips { margin-top: 10px; }
   .next { padding-bottom: 120px; }

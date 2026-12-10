@@ -8,6 +8,17 @@ role: Co-Founder & CTO
 order: 1
 domain: Fintech & quantitative technology
 status: delivered
+screenshots:
+  - src: /img/fidelfolio-conclusion-results.webp
+    alt: "fidelfolio.ai conclusion screen for a sample strategy: analysis-complete checklist, 5-year key insights (13.9% mean CAGR, 52.9% win rate, 22.3% best CAGR, +1.4% average alpha), the strategy summary and an AI analysis panel."
+    caption: Sample output from the fidelfolio.ai user guide
+    width: 1447
+    height: 677
+  - src: /img/fidelfolio-overview-results.webp
+    alt: "fidelfolio.ai overview screen: a portfolio growth chart comparing a sample strategy with the Nifty 50 from 2021 to 2024, calendar-year returns, and an AI analysis of the strategy's risk and return."
+    caption: Sample output from the fidelfolio.ai user guide
+    width: 1559
+    height: 733
 stack: [Python, pandas, SQLAlchemy, MySQL, React, OpenAI API, Docker, n8n, Claude Code]
 facts:
   - { value: "30+ yrs", label: "of Indian share prices and fundamentals in the data platform" }
@@ -54,7 +65,13 @@ Rules-based investing is only as good as its evidence. Every rule a research tea
 
 - **Financial data platform.** I architected the firm's data platform, which holds more than three decades of share prices and fundamentals for listed Indian companies. Automated Python pipelines load and check it, and it feeds research, backtests and client reports.
 - **Backtesting engines.** Rules-based backtests for Indian equities, with return and fundamental analysis. New engine versions are validated against the legacy engine on the firm's mapped product portfolios before they replace it.
+
+<figure class="shot-inline"><a href="/img/fidelfolio-fundamentals-results.webp"><img src="/img/fidelfolio-fundamentals-results.webp" width="1447" height="673" loading="lazy" decoding="async" alt="fidelfolio.ai fundamentals screen: average revenue growth of the selected companies before and after selection, with an AI analysis of the before-and-after comparison." /></a><figcaption>Sample output from the fidelfolio.ai user guide</figcaption></figure>
+
 - **AI-assisted screener.** A live stock screener at fidelfolio.ai whose AI assistant helps users build screens in plain language.
+
+<figure class="shot-inline"><a href="/img/fidelfolio-query-builder.webp"><img src="/img/fidelfolio-query-builder.webp" width="1559" height="736" loading="lazy" decoding="async" alt="fidelfolio.ai query builder: screening rules written as plain financial filters (ROCE, PAT and CFO growth, trailing PE, debt to equity), with period, market-cap and comparison-index filters and a Run Backtest button." /></a><figcaption>Query builder, fidelfolio.ai</figcaption></figure>
+
 - **Websites.** I led the build and launch of fidelfolio.com and fidelfolio.ai using AI coding agents such as Claude Code, and owned architecture, code quality and releases.
 
 ## My role

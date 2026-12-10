@@ -8,6 +8,12 @@ role: Co-Founder & CTO
 order: 1
 domain: Fintech & quantitative technology
 status: delivered
+screenshot:
+  src: /img/fidelfolio-strategy-builder.webp
+  alt: The fidelfolio.ai strategy builder, with screening rules typed in plain text and filters for period, market cap and comparison index.
+  caption: The public strategy builder at fidelfolio.ai. Rules are written as plain financial filters, then backtested.
+  width: 995
+  height: 400
 stack: [Python, pandas, SQLAlchemy, MySQL, React, OpenAI API, Docker, n8n, Claude Code]
 facts:
   - { value: "30+ yrs", label: "of Indian share prices and fundamentals in the data platform" }

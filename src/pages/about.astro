@@ -10,7 +10,7 @@ const profile = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person
         <h1>About</h1>
         <p class="lede">I build the technology that businesses run on, and I still write the code.</p>
       </div>
-      <div class="portrait" role="img" aria-label="Monogram for Apurva Raj"><span>AR</span></div>
+      <img class="portrait" src="/img/apurva-raj-600.webp" width="600" height="600" alt="Apurva Raj" fetchpriority="high" />
     </div>
   </header>
   <div class="wrap about">
@@ -40,18 +40,24 @@ const profile = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person
     </section>
     <aside class="card">
       <h2>Get in touch</h2>
-      <p class="muted">Open to technology leadership roles, consulting and collaboration.</p>
-      <p><a class="btn primary" href={`mailto:${SITE.email}`}>Email me</a></p>
+      <p class="muted">{SITE.availability}.</p>
+      <p class="card-cta"><a class="btn primary" href={`mailto:${SITE.email}?subject=Conversation%20about%20a%20role`}>Email me about a role</a> <button class="btn" type="button" data-copy-email={SITE.email}>Copy email</button></p>
       <p><a href={SITE.links.linkedin} rel="me noopener">LinkedIn</a> · <a href={SITE.links.github} rel="me noopener">GitHub</a> · <a href="/resume.pdf" download>Resume (PDF)</a></p>
     </aside>
   </div>
 </Base>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copyEmail || ''); b.textContent = 'Email copied'; } catch { b.textContent = b.dataset.copyEmail || ''; }
+    setTimeout(() => (b.textContent = 'Copy email'), 2200);
+  }));
+</script>
 <style>
   .about-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; }
-  .portrait { width: clamp(120px, 16vw, 200px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #22345F, #0B1222 70%); border: 1px solid var(--line-strong); box-shadow: 0 0 80px rgba(91,140,255,.25); }
-  .portrait span { font: 760 clamp(2rem, 4vw, 3.2rem)/1 var(--display); font-stretch: 125%; letter-spacing: .02em; }
+  .portrait { width: clamp(140px, 18vw, 240px); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 1px solid var(--line-strong); }
   .about { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px clamp(32px, 6vw, 96px); padding-block: 40px 120px; align-items: start; }
   .card { position: sticky; top: 100px; border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: grid; gap: 14px; background: var(--deep); }
   .card h2 { font-size: var(--s2); }
+  .card-cta { display: flex; flex-wrap: wrap; gap: 10px; }
   @media (max-width: 900px) { .about { grid-template-columns: 1fr; } .card { position: static; } .about-head { grid-template-columns: 1fr; } }
 </style>

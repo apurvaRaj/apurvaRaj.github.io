@@ -46,6 +46,13 @@ const work = {
     </section>
   )}
 
+  {d.screenshot && (
+    <figure class="wrap shot">
+      <img src={d.screenshot.src} alt={d.screenshot.alt} width={d.screenshot.width} height={d.screenshot.height} loading="lazy" />
+      <figcaption>{d.screenshot.caption}</figcaption>
+    </figure>
+  )}
+
   <div class="wrap body">
     <aside class="side">
       <nav aria-label="On this page" class="toc">
@@ -75,10 +82,13 @@ const work = {
   .facts b { display: block; font: 720 clamp(2.4rem, 5vw, 4rem)/1 var(--display); }
   .facts span { color: var(--slate); font-size: var(--s-1); display: block; max-width: 28ch; margin-top: 8px; }
   .diagram { padding-block: 56px 0; }
+  .shot { padding-block: 40px 0; }
+  .shot img { width: 100%; max-width: 995px; height: auto; border-radius: var(--r-control); border: 1px solid var(--line); }
+  .shot figcaption { margin-top: 12px; font-size: var(--s-1); color: var(--slate); }
   .body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); padding-block: 72px 96px; }
   .side { display: grid; gap: 32px; align-content: start; position: sticky; top: 100px; align-self: start; }
   .toc ol { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; font-size: var(--s-1); }
-  .toc a { text-decoration: none; color: #C9D0DD; }
+  .toc a { text-decoration: none; color: var(--ink-2); }
   .toc a:hover { color: var(--ink); }
   .side .chips { margin-top: 10px; }
   .next { padding-bottom: 120px; }

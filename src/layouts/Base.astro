@@ -104,7 +104,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [person, website, ..
           {NAV.map((n) => (
             <li class={n.href === '/learning/' || n.href === '/experience/' ? 'hide-sm' : ''}><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
           ))}
-          <li><a class="cta" href="/#contact">Contact</a></li>
+          <li><a class="btn cta" href="/#contact">Contact</a></li>
         </ul>
       </nav>
     </div>

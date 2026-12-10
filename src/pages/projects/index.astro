@@ -34,7 +34,7 @@ const list = { '@type': 'ItemList', itemListElement: projects.map((p, i) => ({ '
   .meta span:first-child { color: var(--amber); font-weight: 600; }
   .status { margin-top: 6px; }
   .title { font: 680 clamp(1.5rem, 2.8vw, 2.4rem)/1.05 var(--display); letter-spacing: -.025em; transition: transform .3s var(--ease-out); }
-  .sum { color: #C9D0DD; max-width: 60ch; }
+  .sum { color: var(--ink-2); max-width: 60ch; }
   @media (hover: hover) { li a:hover .title { transform: translateX(8px); } }
   @media (max-width: 760px) { li a { grid-template-columns: 1fr; } .meta { grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; } }
 </style>

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../config/site';
 const profile = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person', Astro.site).href }, name: `About ${SITE.name}`, url: new URL('/about/', Astro.site).href };
 ---
-<Base title="About" description="About Apurva Raj: a technology leader and hands-on engineer who builds data platforms, enterprise systems and agentic AI, and values software that is simple, reliable and easy to trust." type="profile" crumbs={[{ name: 'About', href: '/about/' }]} jsonld={[profile]}>
+<Base title="About" description="About Apurva Raj: a technology leader and hands-on engineer who builds data platforms, enterprise systems and agentic AI, and values software that is simple, reliable and easy to trust." type="profile" crumbs={[{ name: 'About', href: '/about/' }]} jsonld={[profile]} contactBand={false}>
   <header class="page-head">
     <div class="wrap about-head">
       <div>
@@ -17,7 +17,7 @@ const profile = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person
     <section class="prose">
       <h2>Background</h2>
       <p>Over 13 years I have designed and delivered platforms in fintech, insurance, public health and consumer technology. I started in enterprise software at HCL Technologies, building platform software for digital TVs and multifunction printers, and moved into backend and data systems at Silvermine Group.</p>
-      <p>At CARE India I ran systems for a statewide public-health programme in Bihar and led the team that built Sanjivan, the state’s COVID-19 app. At ChainThat I helped build a blockchain insurance platform on R3 Corda for Berkshire Hathaway and later led its technical delivery. Today I am Co-Founder and CTO of FidelFolio Investments, a SEBI-registered investment adviser, where I built the firm’s data platform, backtesting engines and AI workflows.</p>
+      <p>At CARE India I ran systems for a statewide public-health programme in Bihar and led the team that built Sanjivan, the state’s COVID-19 app. At ChainThat I helped build a blockchain insurance platform on R3 Corda for Berkshire Hathaway and later led its technical delivery. From 2025 to 2026 I was Co-Founder and CTO of FidelFolio Investments, a SEBI-registered investment adviser, where I built the firm’s data platform, backtesting engines and AI workflows.</p>
       <p>Alongside work I completed a PG Diploma in blockchain at IIIT Bangalore and an Executive MTech in Blockchain & Big Data at IIT Patna.</p>
 
       <h2>How I think about technology</h2>

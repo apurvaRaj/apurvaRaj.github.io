@@ -3,11 +3,11 @@ title: Financial Data Engineering and Analytics
 short: Financial data engineering
 summary: Python data pipelines, cross-source company matching, index history and interactive analytics behind FidelFolio's research.
 org: FidelFolio Investments
-period: 2025 – present
+period: 2025 – 2026
 role: Architect and hands-on engineer
 order: 7
 domain: Data engineering
-status: live
+status: delivered
 stack: [Python, pandas, SQLAlchemy, MySQL, rapidfuzz, Plotly, matplotlib]
 facts:
   - { value: "~147", label: "NSE index histories maintained" }

@@ -3,11 +3,11 @@ title: FidelFolio — Quantitative Investment Research & Technology Platform
 short: FidelFolio platform
 summary: The data platform, backtesting engines, AI-assisted screener and websites behind a SEBI-registered, rules-based investment adviser for Indian equities.
 org: FidelFolio Investments
-period: 2025 – present
+period: 2025 – 2026
 role: Co-Founder & CTO
 order: 1
 domain: Fintech & quantitative technology
-status: live
+status: delivered
 stack: [Python, pandas, SQLAlchemy, MySQL, React, OpenAI API, Docker, n8n, Claude Code]
 facts:
   - { value: "30+ yrs", label: "of Indian share prices and fundamentals in the data platform" }
@@ -37,7 +37,7 @@ diagram:
 
 ## Overview
 
-FidelFolio Investments is a SEBI-registered investment adviser building a technology-driven, rules-based investing platform for Indian equities. As Co-Founder and CTO, I own the firm's technology: strategy, architecture and engineering delivery, from the data underneath the research to the products clients and the public use.
+FidelFolio Investments is a SEBI-registered investment adviser building a technology-driven, rules-based investing platform for Indian equities. As Co-Founder and CTO (January 2025 to November 2026), I owned the firm's technology: strategy, architecture and engineering delivery, from the data underneath the research to the products clients and the public use.
 
 ## The problem
 
@@ -59,7 +59,7 @@ Rules-based investing is only as good as its evidence. Every rule a research tea
 
 ## My role
 
-Co-Founder and CTO. I lead the technology function, drive technical hiring, mentor engineers and interns, and own products end to end.
+Co-Founder and CTO from January 2025 to November 2026. I led the technology function, drove technical hiring, mentored engineers and interns, and owned products end to end.
 
 ## Key engineering decisions
 

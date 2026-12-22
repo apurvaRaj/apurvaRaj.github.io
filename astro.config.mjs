@@ -8,5 +8,9 @@ export default defineConfig({
   site,
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
+  integrations: [sitemap({
+    // empty insight categories stay out of the index until they have articles
+    filter: (page) => !page.includes('/404') && !page.includes('/insights/category/') && !page.includes('/insights/tags/'),
+    customPages: [`${site}/learning/ddia/ch03-storage-engines.html`],
+  })],
 });

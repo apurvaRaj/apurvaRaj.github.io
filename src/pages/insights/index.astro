@@ -43,14 +43,14 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
       </ol>
       <p><a href="/learning/">The full learning log</a></p>
     </section>
-    <aside aria-labelledby="topics">
+    {articles.length > 0 && <aside aria-labelledby="topics">
       <h2 id="topics">Topics</h2>
       <ul class="cats">
-        {Object.entries(CATEGORIES).map(([slug, c]) => (
+        {Object.entries(CATEGORIES).filter(([slug]) => counts[slug] > 0).map(([slug, c]) => (
           <li><a href={`/insights/category/${slug}/`}><b>{c.label}</b><span class="muted">{counts[slug]} {counts[slug] === 1 ? 'article' : 'articles'}</span></a></li>
         ))}
       </ul>
-    </aside>
+    </aside>}
   </div>
 </Base>
 <style>

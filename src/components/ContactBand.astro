@@ -1,0 +1,31 @@
+---
+// Closing call to action on inner pages: one primary action, the rest as quiet links.
+import { SITE } from '../config/site';
+---
+<section class="band" aria-labelledby="band-title">
+  <div class="wrap band-inner">
+    <div>
+      <h2 id="band-title">Hiring a technology leader?</h2>
+      <p class="muted">{SITE.availability}.</p>
+    </div>
+    <div class="band-cta">
+      <a class="btn primary" href={`mailto:${SITE.email}?subject=Conversation%20about%20a%20role`}>Email me about a role</a>
+      <button class="btn" type="button" data-copy-email={SITE.email}>Copy email</button>
+      <a href="/resume.pdf" download>Resume (PDF)</a>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.band [data-copy-email]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copyEmail || ''); b.textContent = 'Email copied'; } catch { b.textContent = b.dataset.copyEmail || ''; }
+    setTimeout(() => (b.textContent = 'Copy email'), 2200);
+  }));
+</script>
+<style>
+  .band { border-top: 1px solid var(--line); padding-block: clamp(56px, 8vw, 96px); }
+  .band-inner { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; }
+  .band h2 { font-size: var(--s3); }
+  .band p { margin-top: 8px; max-width: 52ch; }
+  .band-cta { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  .band-cta > a:not(.btn) { font-size: var(--s-1); }
+</style>

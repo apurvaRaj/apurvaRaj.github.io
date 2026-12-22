@@ -18,7 +18,7 @@
   --read: 'Newsreader Variable', Georgia, serif;
 
   /* 1.25 scale on 17px */
-  --s-2: .72rem; --s-1: .85rem; --s0: 1.0625rem; --s1: 1.33rem; --s2: 1.66rem; --s3: 2.08rem; --s4: 2.6rem; --s5: 3.25rem;
+  --s-2: .8rem; --s-1: .85rem; --s0: 1.0625rem; --s1: 1.33rem; --s2: 1.66rem; --s3: 2.08rem; --s4: 2.6rem; --s5: 3.25rem;
 
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-in-out: cubic-bezier(.77, 0, .175, 1);
@@ -31,8 +31,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
   background: var(--void); color: var(--ink);
   font: 400 var(--s0)/1.6 var(--text); font-stretch: 100%;

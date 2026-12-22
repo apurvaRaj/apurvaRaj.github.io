@@ -12,7 +12,7 @@ export const SITE = {
     '13+ years of engineering experience, building enterprise platforms and intelligent systems at the intersection of software, AI, data, and technology.',
   positioning: ['Technology Leader', 'AI & Agentic Systems', 'Enterprise Architecture'],
   location: 'Bengaluru, India',
-  email: 'just.apurva@gmail.com',
+  email: 'apurva_2306res06@iitp.ac.in',
   links: {
     linkedin: 'https://www.linkedin.com/in/apurva-raj-b3918b24/',
     github: 'https://github.com/apurvaRaj',

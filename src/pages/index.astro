@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ArchDiagram from '../components/ArchDiagram.astro';
+import ToptalBadge from '../components/ToptalBadge.astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../config/site';
 import { JOURNEY, DOMAINS } from '../config/home';
@@ -191,6 +192,7 @@ const AI_STEPS = [
         <button class="btn" type="button" data-copy-email={SITE.email}>Copy email</button>
       </div>
       <p class="contact-links"><a href={SITE.links.linkedin} rel="me noopener">LinkedIn</a> · <a href={SITE.links.github} rel="me noopener">GitHub</a> · <a href="/resume.pdf" download>Resume (PDF)</a></p>
+      <div class="contact-proof"><ToptalBadge scale={0.85} /></div>
     </div>
   </section>
 </Base>
@@ -325,6 +327,7 @@ const AI_STEPS = [
   .contact-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; }
   .contact-photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line-strong); }
   .contact-links { color: var(--slate); font-size: var(--s-1); }
+  .contact-proof { margin-top: 20px; }
 
   /* text-over-scene legibility on small screens */
   @media (max-width: 760px) { :global(body.home main) section { text-shadow: 0 1px 12px rgba(6,8,15,.9); } }

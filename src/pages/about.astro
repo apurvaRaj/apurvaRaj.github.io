@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config/site';
 const profile = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person', Astro.site).href }, name: `About ${SITE.name}`, url: new URL('/about/', Astro.site).href };
+import ToptalBadge from '../components/ToptalBadge.astro';
 ---
 <Base title="About" description="About Apurva Raj: a technology leader and hands-on engineer who builds data platforms, enterprise systems and agentic AI, and values software that is simple, reliable and easy to trust." type="profile" crumbs={[{ name: 'About', href: '/about/' }]} jsonld={[profile]} contactBand={false}>
   <header class="page-head">
@@ -43,6 +44,7 @@ const profile = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person
       <p class="muted">{SITE.availability}.</p>
       <p class="card-cta"><a class="btn primary" href={`mailto:${SITE.email}?subject=Conversation%20about%20a%20role`}>Email me about a role</a> <button class="btn" type="button" data-copy-email={SITE.email}>Copy email</button></p>
       <p><a href={SITE.links.linkedin} rel="me noopener">LinkedIn</a> · <a href={SITE.links.github} rel="me noopener">GitHub</a> · <a href="/resume.pdf" download>Resume (PDF)</a></p>
+      <div class="card-proof"><ToptalBadge scale={0.8} /></div>
     </aside>
   </div>
 </Base>
@@ -60,4 +62,5 @@ const profile = { '@type': 'ProfilePage', mainEntity: { '@id': new URL('/#person
   .card h2 { font-size: var(--s2); }
   .card-cta { display: flex; flex-wrap: wrap; gap: 10px; }
   @media (max-width: 900px) { .about { grid-template-columns: 1fr; } .card { position: static; } .about-head { grid-template-columns: 1fr; } }
+  .card-proof { margin-top: 12px; display: flex; justify-content: center; }
 </style>

@@ -3,21 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LSM vs B-tree Lab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Storage engines: LSM-tree vs B-tree | Apurva Raj, learning log</title>
+<meta name="description" content="Day 1 of Apurva Raj's learning log: LSM-trees, SSTables, Bloom filters, B-trees and the WAL, from Designing Data-Intensive Applications chapter 3, with working models and flashcards.">
+<link rel="canonical" href="https://apurvaraj.github.io/learning/ddia/ch03-storage-engines.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Storage engines: LSM-tree vs B-tree | Apurva Raj">
+<meta property="og:description" content="Day 1 of the learning log: LSM-trees, Bloom filters, B-trees and the WAL, with working models.">
+<meta property="og:url" content="https://apurvaraj.github.io/learning/ddia/ch03-storage-engines.html"><meta property="og:image" content="https://apurvaraj.github.io/og/default.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Archivo Variable';font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(/fonts/archivo-latin-wdth-normal.woff2) format('woff2-variations')}
+@font-face{font-family:'Newsreader Variable';font-style:normal;font-display:swap;font-weight:200 800;src:url(/fonts/newsreader-latin-opsz-normal.woff2) format('woff2-variations')}
+.sitebar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--rule);font:600 14px/1 'Archivo Variable',system-ui,sans-serif}
+.sitebar a{color:var(--ink);text-decoration:none}.sitebar nav{display:flex;gap:18px}.sitebar nav a{color:var(--mute);font-weight:500}
+.sitefoot{border-top:1px solid var(--rule);padding:28px max(5vw,16px);color:var(--mute);font:14px/1.5 'Archivo Variable',system-ui,sans-serif}
+</style>
 <style>
 /* VOICE everyday learning: calm, exact, hands-on
    IDEA a lab notebook with working machines you poke with buttons, plus the notes from the session
    PICTURE live LSM-tree, Bloom filter, B-tree stepper and B-tree lab, each changing on every action
    COLOUR white ground, ink, ultramarine for LSM, carmine for B-tree, green for hits, amber for warnings
-   TYPE Spectral display + Inter text
+   TYPE Newsreader display + Archivo text (self-hosted, shared with the main site)
    LAYOUT title and contents on top, then one band per topic: notes beside or above its working model; stacks on phone */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e8f0);--mute:light-dark(#585c68,#a6aaba);--rule:light-dark(#d9dbe2,#2d3043);--soft:light-dark(#f4f5f9,#151727);--lsm:light-dark(#1d2bd8,#8d97ff);--lsmS:light-dark(#e9ebff,#1b1f4b);--bt:light-dark(#b4232c,#ff9494);--btS:light-dark(#fdeced,#3a1a1f);--hit:light-dark(#0a7d4f,#5fdca6);--hitS:light-dark(#e2f6ec,#123326);--fp:light-dark(#a35a00,#ffc46b);--fpS:light-dark(#fff3df,#3a2a10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Archivo Variable',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Newsreader Variable',Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,5vw,50px)}
 h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
 h3{font-size:18px;margin:22px 0 6px}
@@ -38,15 +50,15 @@ html{scroll-padding-top:16px;scroll-behavior:smooth}
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;color:var(--bg);margin-bottom:10px}
 .tl{background:var(--lsm)}.tb{background:var(--bt)}.tg{background:var(--ink)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-.say{border-left:3px solid var(--ink);padding:10px 14px;background:var(--bg);margin:14px 0;font-family:Spectral,Georgia,serif;font-size:18px;line-height:1.5;max-width:80ch}
-.say b{font-family:Inter,sans-serif;font-size:13px;display:block;color:var(--mute);font-weight:600;margin-bottom:2px}
+.say{border-left:3px solid var(--ink);padding:10px 14px;background:var(--bg);margin:14px 0;font-family:'Newsreader Variable',Georgia,serif;font-size:18px;line-height:1.5;max-width:80ch}
+.say b{font-family:'Archivo Variable',sans-serif;font-size:13px;display:block;color:var(--mute);font-weight:600;margin-bottom:2px}
 pre{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;margin:8px 0 12px}
 code{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:16px 0}
 .ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
-input{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:8.5em;min-height:44px}
+input{font:16px 'Archivo Variable',sans-serif;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:8.5em;min-height:44px}
 input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:500 15px 'Archivo Variable',sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--ink)}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.chip{min-height:36px;padding:4px 12px;font-size:14px}
@@ -80,11 +92,11 @@ li.tomb span:last-child{color:var(--bt)}
 ol.trace{margin:0;padding-left:20px;font-size:15px}
 ol.trace li{margin-bottom:6px}
 .stats{display:grid;gap:10px;align-content:start}
-.stat b{display:block;font:600 28px/1.1 Spectral,serif}
+.stat b{display:block;font:600 28px/1.1 'Newsreader Variable',serif}
 .stat span{font-size:13px;color:var(--mute)}
 .warn{background:var(--fpS);border-left:3px solid var(--fp);padding:6px 10px;font-size:14px;margin-top:8px}
 .bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:10px 0 2px}
-.bit{border:1.5px solid var(--rule);border-radius:6px;height:46px;display:flex;align-items:center;justify-content:center;font:600 16px Inter,sans-serif;color:var(--mute);background:var(--bg)}
+.bit{border:1.5px solid var(--rule);border-radius:6px;height:46px;display:flex;align-items:center;justify-content:center;font:600 16px 'Archivo Variable',sans-serif;color:var(--mute);background:var(--bg)}
 .bit.on{background:var(--lsmS);color:var(--lsm);border-color:var(--lsm)}
 .bit.q{outline:2.5px solid var(--ink);outline-offset:1px}
 .bit.miss{background:var(--btS);color:var(--bt);border-color:var(--bt)}
@@ -115,7 +127,7 @@ ol.trace li{margin-bottom:6px}
 .legend i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--bt)}
 .stepbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .stepbar span{font-size:14px;color:var(--mute)}
-#sttl{font:600 20px/1.2 Spectral,serif;margin:4px 0}
+#sttl{font:600 20px/1.2 'Newsreader Variable',serif;margin:4px 0}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--rule)}
 th{font-weight:600}
@@ -124,7 +136,7 @@ td.n{text-align:right;white-space:nowrap}
 .hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .hook{border-top:3px solid var(--ink);padding-top:10px}
 .hook.l{border-color:var(--lsm)}.hook.b{border-color:var(--bt)}
-.hook big{display:block;font:600 22px/1.15 Spectral,serif;margin-bottom:6px}
+.hook big{display:block;font:600 22px/1.15 'Newsreader Variable',serif;margin-bottom:6px}
 .cardrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
 .flash{border:1.5px solid var(--ink);border-radius:14px;min-height:220px;padding:22px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;background:var(--soft);font-size:19px}
 .flash small{font-size:13px;color:var(--mute);margin-bottom:8px}
@@ -142,8 +154,9 @@ footer{color:var(--mute);font-size:13px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="sitebar"><a href="/">APURVA RAJ</a><nav aria-label="Site"><a href="/projects/">Work</a><a href="/learning/">Learning</a><a href="/#contact">Contact</a></nav></div>
 <header class="band"><div class="wrap">
-<a class="back" href="../index.html">Back to all lessons</a>
+<a class="back" href="/learning/">Back to the learning log</a>
 <h1>Storage engines, by hand: LSM-tree vs B-tree</h1>
 <p class="lede">DDIA chapter 3, Day 1 of my learning log (20 Nov 2026). Notes from the session plus working models. Press the buttons, read the trace, and watch what each engine writes and reads.</p>
 <nav class="scroll"><a href="#lsm">LSM-tree</a><a href="#bloom">Bloom filters</a><a href="#btree">B-tree</a><a href="#blab">B-tree lab</a><a href="#wal">WAL in a B-tree</a><a href="#compare">Side by side</a><a href="#say">Interview lines</a><a href="#hooks">Memory hooks</a><a href="#cards">Flashcards</a><a href="#check">Which engine?</a></nav>
@@ -627,5 +640,6 @@ $('#scens').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;
 lSample();lRender();fReset();$('#fchk').click();sShow();bSample();bRender();cRender();
 }
 </script>
+<footer class="sitefoot">Apurva Raj · technology leader. <a href="mailto:just.apurva@gmail.com?subject=Conversation%20about%20a%20role">Email me about a role</a> · <a href="/">apurvaraj.github.io</a></footer>
 </body>
 </html>

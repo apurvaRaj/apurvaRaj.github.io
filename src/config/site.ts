@@ -16,6 +16,7 @@ export const SITE = {
   links: {
     linkedin: 'https://www.linkedin.com/in/apurva-raj-b3918b24/',
     github: 'https://github.com/apurvaRaj',
+    toptal: 'https://www.toptal.com/developers/resume/apurva-raj#M5pLDl',
   },
   locale: 'en_IN',
 };
